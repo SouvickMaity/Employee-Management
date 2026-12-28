@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://ep-frosty-salad-bnvh18s8-pooler.c-10.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+    username: neondb_owner
+    password: npg_dca8qxOSsw1G
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+      show-sql: true
+      open-in-view: false
+server:
+  port: 8080
+app:
+  jwt-secret: ahsjhasoj1u398129048nlsng@nqiojejnjnms44
+  admin-email: admin@gamil.com
+  admin-password: admin@1234

@@ -1,0 +1,137 @@
+{
+  "info": {
+    "name": "Employee API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('token', pm.response.json().token)"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "url": "http://localhost:8080/api/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"admin@example.com\",\"password\":\"YOUR_ADMIN_PASSWORD\"}"
+        }
+      }
+    },
+    {
+      "name": "Create",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/employees",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Asha Sen\",\n  \"email\": \"asha@example.com\",\n  \"mobileNumber\": \"9876543210\",\n  \"department\": \"Engineering\",\n  \"designation\": \"Developer\",\n  \"salary\": 55000,\n  \"joiningDate\": \"2026-01-15\",\n  \"status\": \"ACTIVE\",\n  \"password\": \"changeme123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Get all",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/employees"
+      }
+    },
+    {
+      "name": "Filter by status",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/employees?status=ACTIVE"
+      }
+    },
+    {
+      "name": "Get by ID",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/employees/1"
+      }
+    },
+    {
+      "name": "Search by name",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/employees/search?name=ash"
+      }
+    },
+    {
+      "name": "By department",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/employees/department/Engineering"
+      }
+    },
+    {
+      "name": "Update",
+      "request": {
+        "method": "PUT",
+        "url": "http://localhost:8080/api/employees/1",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Asha Sen\",\n  \"email\": \"asha@example.com\",\n  \"mobileNumber\": \"9876543210\",\n  \"department\": \"Engineering\",\n  \"designation\": \"Developer\",\n  \"salary\": 60000,\n  \"joiningDate\": \"2026-01-15\",\n  \"status\": \"ACTIVE\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Delete",
+      "request": {
+        "method": "DELETE",
+        "url": "http://localhost:8080/api/employees/1"
+      }
+    },
+    {
+      "name": "My profile",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/employees/me"
+      }
+    },
+    {
+      "name": "My colleagues",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/employees/colleagues?name="
+      }
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}"
+      }
+    ]
+  }
+}
