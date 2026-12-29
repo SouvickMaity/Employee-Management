@@ -1,0 +1,232 @@
+# Employee Management API Documentation
+
+**Base URL:** `http://localhost:8080`
+**Format:** JSON
+
+## Authentication
+
+All endpoints except login need this header:
+
+```
+Authorization: Bearer <token>
+```
+
+Tokens last 8 hours. Send `Content-Type: application/json` with request bodies.
+
+## Endpoints
+
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/api/auth/login` | Public |
+| POST | `/api/employees` | Admin |
+| GET | `/api/employees` | Admin |
+| GET | `/api/employees/{id}` | Admin |
+| GET | `/api/employees/search?name=` | Admin |
+| GET | `/api/employees/department/{department}` | Admin |
+| PUT | `/api/employees/{id}` | Admin |
+| DELETE | `/api/employees/{id}` | Admin |
+| GET | `/api/employees/me` | Signed in |
+| PUT | `/api/employees/me` | Signed in |
+| GET | `/api/employees/colleagues?name=` | Signed in |
+
+## Objects
+
+### Employee request
+
+| Field | Type | Rules |
+|---|---|---|
+| `name` | string | Required, max 100 |
+| `email` | string | Required, valid email, max 150, unique |
+| `mobileNumber` | string | Required, 10 digits starting with 6-9, unique |
+| `department` | string | Required, max 100 |
+| `designation` | string | Required, max 100 |
+| `salary` | number | Required, above 0, up to 10 digits and 2 decimals |
+| `joiningDate` | date | Required, `YYYY-MM-DD` |
+| `status` | string | Required, `ACTIVE` or `INACTIVE` |
+| `password` | string | 8-72 characters. Required on create, optional on update |
+| `role` | string | Optional, `ADMIN` or `USER` (default `USER`) |
+
+### Employee response
+
+```json
+{
+  "id": 2,
+  "name": "Asha Sen",
+  "email": "asha@example.com",
+  "mobileNumber": "9876543210",
+  "department": "Engineering",
+  "designation": "Developer",
+  "salary": 55000.00,
+  "joiningDate": "2026-01-15",
+  "status": "ACTIVE",
+  "role": "USER"
+}
+```
+
+---
+
+## 1. Login
+
+`POST /api/auth/login`
+
+```json
+{ "email": "admin@example.com", "password": "your-password" }
+```
+
+**200 OK**
+
+```json
+{ "token": "eyJhbGciOiJIUzI1NiJ9...", "role": "ADMIN" }
+```
+
+**Errors:** `400` blank fields, `401` wrong credentials or inactive account.
+
+## 2. Create employee
+
+`POST /api/employees`
+
+```json
+{
+  "name": "Asha Sen",
+  "email": "asha@example.com",
+  "mobileNumber": "9876543210",
+  "department": "Engineering",
+  "designation": "Developer",
+  "salary": 55000,
+  "joiningDate": "2026-01-15",
+  "status": "ACTIVE",
+  "password": "changeme123",
+  "role": "USER"
+}
+```
+
+**201 Created:** employee response.
+**Errors:** `400` invalid input or missing password, `409` duplicate email or mobile number.
+
+## 3. List employees
+
+`GET /api/employees`
+
+| Query parameter | Default | Description |
+|---|---|---|
+| `status` | all | `ACTIVE` or `INACTIVE` |
+| `page` | 0 | Page number, starting at 0 |
+| `size` | 20 | Records per page |
+| `sort` | none | For example `name,asc` or `salary,desc` |
+
+Example: `GET /api/employees?status=ACTIVE&page=0&size=10&sort=name,asc`
+
+**200 OK**
+
+```json
+{
+  "content": [ { "id": 2, "name": "Asha Sen", "...": "other fields" } ],
+  "page": { "size": 10, "number": 0, "totalElements": 1, "totalPages": 1 }
+}
+```
+
+## 4. Get employee by ID
+
+`GET /api/employees/{id}`
+
+**200 OK:** employee response.
+**Errors:** `400` ID is not a number, `404` not found.
+
+## 5. Search by name
+
+`GET /api/employees/search?name=ash`
+
+Matches part of a name, ignoring case.
+
+**200 OK:** array of employee responses, empty if none match.
+**Errors:** `400` `name` parameter missing.
+
+## 6. Filter by department
+
+`GET /api/employees/department/Engineering`
+
+Matches the whole department name, ignoring case.
+
+**200 OK:** array of employee responses.
+
+## 7. Update employee
+
+`PUT /api/employees/{id}`
+
+Send the full employee request. Leave out `password` to keep the current one, and `role` to keep the current role.
+
+**200 OK:** updated employee response.
+**Errors:** `400` invalid input or an admin demoting or deactivating themselves, `404` not found, `409` duplicate data.
+
+## 8. Delete employee
+
+`DELETE /api/employees/{id}`
+
+Soft delete: the record stays in the database but is hidden.
+
+**204 No Content**
+**Errors:** `400` deleting yourself, `404` not found.
+
+## 9. Get own profile
+
+`GET /api/employees/me`
+
+**200 OK:** employee response for the signed-in user.
+
+## 10. Update own profile
+
+`PUT /api/employees/me`
+
+```json
+{ "name": "Asha Sen", "mobileNumber": "9876543211", "password": "newpassword123" }
+```
+
+`name` and `mobileNumber` are required. `password` is optional.
+
+**200 OK:** updated employee response.
+**Errors:** `400` invalid input, `409` duplicate mobile number.
+
+## 11. List colleagues
+
+`GET /api/employees/colleagues?name=`
+
+Returns people in your own department, including you, sorted by name. `name` is optional.
+
+**200 OK**
+
+```json
+[
+  {
+    "id": 2,
+    "name": "Asha Sen",
+    "email": "asha@example.com",
+    "mobileNumber": "9876543210",
+    "designation": "Developer"
+  }
+]
+```
+
+---
+
+## Errors
+
+```json
+{
+  "title": "Not Found",
+  "status": 404,
+  "detail": "Employee not found with ID 99",
+  "instance": "/api/employees/99"
+}
+```
+
+| Code | Meaning |
+|---|---|
+| 400 | Invalid or missing input |
+| 401 | Missing, invalid or expired token, or wrong login |
+| 403 | Your role is not allowed |
+| 404 | Employee not found |
+| 409 | Duplicate or conflicting data |
+
+`401` and `403` responses raised by the security filter have no JSON body.
+
+**Note:** a duplicate mobile number is rejected by the unique index `uk_employee_mobile`, which must be created in the database. Its message is `Request conflicts with existing data` unless a specific check is added to the service.
