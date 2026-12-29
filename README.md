@@ -222,6 +222,17 @@ Table `employees`:
 | `role` | VARCHAR(10) | ADMIN or USER |
 | `deleted` | BOOLEAN | Soft delete flag |
 
+## Soft delete
+
+- Deleting an employee does not remove the row from the database.
+- `DELETE /api/employees/{id}` sets the `deleted` column to `true` and returns `204 No Content`.
+- Deleted employees are hidden from lists, search, filters and lookup by ID, which returns `404 Not Found`.
+- A deleted employee can no longer sign in.
+- Their email and mobile number stay reserved and cannot be reused.
+- It is implemented with Hibernate's `@SQLDelete` and `@SQLRestriction` annotations on the `Employee` entity.
+- A record can be restored directly in the database:
+  `UPDATE employees SET deleted = false WHERE id = <employee_id>;`
+
 ## Assumptions
 
 - Mobile numbers are 10 digits starting with 6 to 9.
